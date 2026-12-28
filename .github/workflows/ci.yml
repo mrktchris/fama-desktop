@@ -57,7 +57,9 @@ jobs:
 
   macos-package:
     name: macOS universal app + DMG
-    runs-on: macos-latest
+    # Intel runner: the arm64 pool repeatedly had no capacity for this job.
+    # The universal build still contains both architectures.
+    runs-on: macos-15-intel
     needs: test
     timeout-minutes: 35
     steps:
