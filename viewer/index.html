@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fama</title>
+<link rel="icon" href="/icon-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/identity-signal.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="view-conversation">
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-signal" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="4.3" transform="rotate(0 12 12)"/><ellipse cx="12" cy="12" rx="8" ry="4.3" transform="rotate(120 12 12)"/><ellipse cx="12" cy="12" rx="8" ry="4.3" transform="rotate(240 12 12)"/></symbol>
+    <symbol id="icon-messages" viewBox="0 0 24 24"><path d="M5 6.5h10.5a3 3 0 0 1 3 3v3.2a3 3 0 0 1-3 3H10l-4.5 3v-3.2A3 3 0 0 1 3 12.7V9a2.5 2.5 0 0 1 2-2.5Z"/><path d="M8 10h6M8 13h4"/></symbol>
+    <symbol id="icon-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.1-6 4.1 12 2.2-6H21"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3.5 7.5h6l2-2h3l2 2h4v11h-17z"/><path d="M3.5 10h17"/></symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l4 3V7l-4 3z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.5 6.8a7.2 7.2 0 0 1 0 10.4"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="7"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="m8 4 8 0-1.2 5 2.7 2.7v1.8H6.5v-1.8L9.2 9zM12 13.5V21"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5.5 19c.8-4 3-6 6.5-6s5.7 2 6.5 6"/></symbol>
+    <symbol id="icon-thinking" viewBox="0 0 24 24"><path d="M7.2 17.2A7 7 0 1 1 17 16l-1 3-3-1a7 7 0 0 1-5.8-.8Z"/><circle cx="8.5" cy="11.5" r=".7"/><circle cx="12" cy="11.5" r=".7"/><circle cx="15.5" cy="11.5" r=".7"/></symbol>
+    <symbol id="icon-tool" viewBox="0 0 24 24"><path d="m8 7-4 5 4 5M16 7l4 5-4 5M14 4l-4 16"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4L19 7"/></symbol>
+    <symbol id="icon-error" viewBox="0 0 24 24"><path d="M12 4 3.5 19h17zM12 9v4M12 16.5v.5"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 4.5-4 3.2 2.7 2.8-2.2L19 17"/></symbol>
+    <symbol id="icon-grip" viewBox="0 0 24 24"><circle cx="9" cy="7" r=".9"/><circle cx="15" cy="7" r=".9"/><circle cx="9" cy="12" r=".9"/><circle cx="15" cy="12" r=".9"/><circle cx="9" cy="17" r=".9"/><circle cx="15" cy="17" r=".9"/></symbol>
+  </svg>
+
+  <header class="app-bar">
+    <div class="brand-cluster">
+      <div class="mascot idle" id="mascot" aria-hidden="true">
+        <span class="signal-aura"></span>
+        <img src="/identity-signal.png" alt="" width="42" height="42">
+        <span id="mascot-label" class="sr-only">idle</span>
+      </div>
+      <div class="brand-copy">
+        <h1>Fama</h1>
+        <span class="connection-state"><span class="connection-dot"></span><span id="status" role="status" aria-live="polite">connecting&hellip;</span></span>
+      </div>
+    </div>
+
+    <nav class="view-switch" aria-label="Feed view">
+      <button id="view-conversation" type="button" class="view-option active" data-view="conversation" aria-pressed="true"><svg><use href="#icon-messages"></use></svg><span>Messages</span></button>
+      <button id="view-activity" type="button" class="view-option" data-view="activity" aria-pressed="false"><svg><use href="#icon-activity"></use></svg><span>Activity</span></button>
+    </nav>
+
+    <div id="header-actions">
+      <button id="manage-projects" type="button" title="Add or remove watched projects" class="icon-text-button hidden"><svg><use href="#icon-folder"></use></svg><span>Projects</span></button>
+      <span id="voice-mode" class="voice-mode-chip" title="Which voice backend is active" aria-live="polite"></span>
+      <button id="voice-toggle" type="button" class="icon-text-button"><svg><use href="#icon-volume"></use></svg><span>Enable voice</span></button>
+      <button id="stop-talking" type="button" class="icon-button" title="Cancel the current line without turning voice off" aria-label="Stop talking" disabled><svg><use href="#icon-stop"></use></svg></button>
+      <button id="settings-toggle" type="button" class="icon-button" title="Settings" aria-label="Settings" aria-controls="settings-overlay" aria-expanded="false"><svg><use href="#icon-settings"></use></svg></button>
+    </div>
+  </header>
+
+  <main id="lanes" aria-label="Live agent conversations"></main>
+  <button id="new-activity" class="new-activity hidden" type="button">New activity</button>
+
+  <div id="empty-hint" hidden>
+    <div class="empty-orbit"><img src="/identity-signal.png" alt="" width="78" height="78"></div>
+    <p>Waiting for a live message.</p>
+    <p class="empty-sub">Continue a Claude Code or Codex task in a watched project. Fama shows the conversation here as it happens and can narrate it aloud.</p>
+  </div>
+
+  <div id="settings-overlay" class="settings-overlay hidden" aria-hidden="true">
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="settings-close" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <section class="settings-section" id="usage-section">
+        <h3>Usage <span class="settings-hint">estimated, this key, this machine, since last reset, not synced to real billing</span></h3>
+        <div class="usage-stat">
+          <span class="usage-amount" id="usage-total" aria-live="polite">$0.00</span>
+          <button type="button" id="usage-reset" title="Reset this counter to zero">reset</button>
+        </div>
+        <div class="usage-breakdown" id="usage-breakdown">no calls yet</div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Cloud voice <span class="settings-hint">optional, costs a small amount per line</span></h3>
+
+        <label class="settings-field">
+          <span>OpenAI API key</span>
+          <div class="key-input-row">
+            <input type="password" id="settings-api-key" placeholder="sk-...">
+            <button type="button" id="settings-key-toggle" title="Show/hide" aria-label="Show API key" aria-pressed="false">&#128065;</button>
+          </div>
+        </label>
+        <div id="settings-key-status" class="settings-key-status" role="status" aria-live="polite"></div>
+
+        <label class="settings-field">
+          <span>Model</span>
+          <select id="settings-model">
+            <option value="">Loading available models&hellip;</option>
+          </select>
+        </label>
+
+        <label class="settings-field">
+          <span>Voice</span>
+          <select id="settings-voice">
+            <option value="">Loading available voices&hellip;</option>
+          </select>
+        </label>
+
+        <label class="settings-field">
+          <span>Voice style / accent <span id="voice-style-support" class="settings-hint"></span></span>
+          <input type="text" id="settings-voice-style" spellcheck="true" placeholder="e.g. natural Dominican-American English, warm and conversational">
+        </label>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" data-target="voice-style" data-value="Dominican">Dominican English</button>
+          <button type="button" class="preset-chip" data-target="voice-style" data-value="Calm, professional, understated">Calm &amp; professional</button>
+          <button type="button" class="preset-chip" data-target="voice-style" data-value="Warm, upbeat, energetic delivery">Warm &amp; upbeat</button>
+          <button type="button" class="preset-chip" data-target="voice-style" data-value="Dry British accent, deadpan delivery">Dry British</button>
+          <button type="button" class="preset-chip" data-target="voice-style" data-value="Crisp, calm, unhurried AI-assistant tone, faint dry wit, unflappable">Jarvis-style AI</button>
+          <button type="button" class="preset-chip" data-target="voice-style" data-value="">clear</button>
+        </div>
+
+        <label class="settings-field">
+          <span>Narration persona <span class="settings-hint">shapes the rewrite step, works with any model</span></span>
+          <input type="text" id="settings-persona" spellcheck="true" placeholder="e.g. a sharp CMO giving a fast executive summary">
+        </label>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" data-target="persona" data-value="A sharp CMO giving a fast, confident executive summary, no hedging, results-focused">CMO / executive</button>
+          <button type="button" class="preset-chip" data-target="persona" data-value="Catching a friend up casually, relaxed and conversational">Casual</button>
+          <button type="button" class="preset-chip" data-target="persona" data-value="A terse ops status update, just the facts, minimal words">Terse / ops</button>
+          <button type="button" class="preset-chip" data-target="persona" data-value="A hyper-competent, unflappable AI assistant, dry wit, states the plan and moves, never wastes a word">Jarvis-style AI</button>
+          <button type="button" class="preset-chip" data-target="persona" data-value="">clear</button>
+        </div>
+
+        <label class="settings-field-inline">
+          <input type="checkbox" id="settings-rewrite" class="toggle-switch" checked>
+          <span>Summarize before speaking <span class="settings-hint">turns raw thinking into a short natural line instead of reading it verbatim</span></span>
+        </label>
+
+        <label class="settings-field">
+          <span>How much it says <span id="settings-length-readout" class="settings-hint"></span></span>
+          <input type="range" id="settings-length" min="3" max="30" step="1" value="10">
+          <span id="settings-length-cost" class="settings-hint"></span>
+        </label>
+
+        <div class="settings-actions">
+          <button type="button" id="settings-save" class="primary">Save</button>
+          <button type="button" id="settings-test">Hear a test line</button>
+          <button type="button" id="settings-remove-key" class="danger">Remove key</button>
+        </div>
+        <div id="settings-save-status" class="settings-save-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Speed &amp; fallback voice</h3>
+        <label class="settings-field">
+          <span>Speech rate <span id="voice-rate-readout" class="settings-hint">1.0&times;</span></span>
+          <input type="range" id="voice-rate" min="0.6" max="1.8" step="0.05" value="1">
+          <span class="settings-hint">Applies live, no Save needed, governs both the cloud voice and the fallback below.</span>
+        </label>
+        <label class="settings-field">
+          <span>Browser voice <span class="settings-hint">free, used if cloud isn't configured or a call fails</span></span>
+          <select id="voice-select"></select>
+        </label>
+      </section>
+
+      <section class="settings-section">
+        <h3>Appearance <span class="settings-hint">applies instantly, this device only, no Save needed</span></h3>
+        <label class="settings-field">
+          <span>Accent color</span>
+          <div class="swatch-row" id="accent-swatches">
+            <button type="button" class="swatch" data-theme="aurora" data-accent="#7c9dff" title="Aurora blue (default)" aria-label="Aurora blue"></button>
+            <button type="button" class="swatch" data-theme="iris" data-accent="#8b7cff" title="Crystal iris" aria-label="Crystal iris"></button>
+            <button type="button" class="swatch" data-theme="aether" data-accent="#6ee7f2" title="Aether cyan" aria-label="Aether cyan"></button>
+            <button type="button" class="swatch" data-theme="moon" data-accent="#c6b7ff" title="Moon lilac" aria-label="Moon lilac"></button>
+            <button type="button" class="swatch" data-theme="dawn" data-accent="#ffd39a" title="Dawn gold" aria-label="Dawn gold"></button>
+          </div>
+        </label>
+
+        <label class="settings-field">
+          <span>Feed text size</span>
+          <div class="preset-row" id="feed-size-row">
+            <button type="button" class="preset-chip" data-size="11px">Small</button>
+            <button type="button" class="preset-chip" data-size="12px">Medium</button>
+            <button type="button" class="preset-chip" data-size="14px">Large</button>
+          </div>
+        </label>
+
+        <label class="settings-field-inline"><input type="checkbox" id="settings-density" class="toggle-switch"><span>Compact layout <span class="settings-hint">tighter spacing, fits more on screen at once</span></span></label>
+        <label class="settings-field-inline"><input type="checkbox" id="settings-mascot" class="toggle-switch" checked><span>Show the mascot</span></label>
+        <label class="settings-field-inline"><input type="checkbox" id="settings-reduce-motion" class="toggle-switch"><span>Reduce motion <span class="settings-hint">also respects your OS-level setting automatically, this is a manual override</span></span></label>
+      </section>
+
+      <section class="settings-section hidden" id="desktop-app-section">
+        <h3>Desktop app <span class="settings-hint">only applies when running as the installed app, not in a browser tab</span></h3>
+        <label class="settings-field-inline"><input type="checkbox" id="settings-notifications" class="toggle-switch" checked><span>Desktop notifications <span class="settings-hint">small native bubbles for errors and "looks done for now"</span></span></label>
+        <label class="settings-field-inline"><input type="checkbox" id="settings-launch-startup" class="toggle-switch"><span id="settings-launch-startup-label">Launch Fama when you log in</span></label>
+      </section>
+
+      <section class="settings-section">
+        <h3>What gets spoken</h3>
+        <label class="settings-field-inline"><input type="checkbox" id="speak-thinking" class="toggle-switch" checked><span>Thinking</span></label>
+        <label class="settings-field-inline"><input type="checkbox" id="speak-tools" class="toggle-switch"><span>Tool calls</span></label>
+      </section>
+    </div>
+  </div>
+
+  <script src="/auth.js"></script>
+  <script src="/mascot.js"></script>
+  <script src="/speech.js"></script>
+  <script src="/app.js"></script>
+  <script src="/settings.js"></script>
+</body>
+</html>

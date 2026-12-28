@@ -1,0 +1,168 @@
+name: CI
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [18, 22]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # The source server supports Node 18 without development dependencies.
+      # Current Electron build tooling requires Node 22.12+, so only the
+      # Node 22 lane installs the complete development toolchain.
+      - run: npm ci --omit=dev
+        if: matrix.node == 18
+      - run: npm ci
+        if: matrix.node == 22
+      - run: npm test
+      - run: npm audit --audit-level=high
+        if: matrix.node == 22
+
+  platform-smoke:
+    name: Platform smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  linux-portable-package:
+    name: Portable package (Linux)
+    runs-on: ubuntu-latest
+    needs: test
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:linux-packager
+      - run: node desktop/verify-package.js dist-desktop/fama-linux-x64
+
+  macos-package:
+    name: macOS universal app + DMG
+    runs-on: macos-latest
+    needs: test
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:mac
+        env:
+          # Pull requests never receive signing credentials. Build the exact
+          # universal package shape unsigned and still enforce the package
+          # secret scan; tagged releases may opt into a real Apple identity.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - run: node desktop/verify-package.js dist-desktop/mac-universal
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fama-macos-universal
+          path: |
+            dist-desktop/Fama-*-macOS-universal.dmg
+            dist-desktop/Fama-*-macOS-universal.zip
+            dist-desktop/Fama-*-macOS-universal.zip.blockmap
+            dist-desktop/latest-mac.yml
+          retention-days: 7
+
+  windows-package:
+    name: Windows package build + secret scan
+    runs-on: windows-latest
+    timeout-minutes: 20
+    needs: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # verify-package.js blocks credentials and stray files before upload,
+      # not after. Running it in CI on every
+      # push means a build from a clean checkout is scanned automatically,
+      # not only when someone remembers to run it by hand locally.
+      - run: npm run dist:win-packager
+      - run: npm run verify-package
+      # dist:win-packager produces a folder, not a zip (zipping for an
+      # actual release is a separate, manual step); upload-artifact zips a
+      # directory automatically for download, no extra step needed here.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fama-win32-x64
+          path: dist-desktop/Fama-win32-x64
+          retention-days: 7
+
+  windows-installer:
+    # Real NSIS installer via electron-builder, the path that's blocked
+    # locally by this project's own dev environment (a Developer-Mode /
+    # symlink-creation permission wall electron-builder's winCodeSign step
+    # hits, documented in README's Known limitations). GitHub's own runners
+    # don't carry that restriction, that's the whole reason this job exists
+    # instead of just running the same command locally.
+    #
+    # Signing: electron-builder auto-detects the CSC_LINK (base64 .pfx or a
+    # path to one) and CSC_KEY_PASSWORD secrets if they're set and signs the
+    # installer automatically, no code change needed here to turn that on.
+    # Without them it builds a real, working, unsigned installer, same as
+    # today, still real progress: an installer beats "unzip and run" even
+    # unsigned, and SmartScreen's warning is the same either way until a
+    # cert exists. Obtaining an actual code-signing certificate needs a real
+    # purchase and identity verification from a CA (or Microsoft's Trusted
+    # Signing service), which only the repo owner can do, not something any
+    # CI config can substitute for.
+    name: Windows installer (NSIS)
+    runs-on: windows-latest
+    needs: test
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:win
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: fama-installer-nsis
+          path: dist-desktop/*.exe
+          retention-days: 7
+          if-no-files-found: warn
