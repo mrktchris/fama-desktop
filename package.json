@@ -18,8 +18,6 @@
     "postdist:mac-dir": "node desktop/verify-package.js dist-desktop/mac-universal",
     "dist:win-packager": "electron-builder --win dir --publish never",
     "postdist:win-packager": "node desktop/trim-locales.js && node desktop/verify-package.js",
-    "dist:linux-packager": "electron-packager . fama --platform=linux --arch=x64 --out=dist-desktop --overwrite --icon=desktop/icon.png --prune=true --ignore=\"^/\\.env(?:\\..*)?$\" --ignore=\"^/usage\\.json$\" --ignore=\"^/dist-desktop\" --ignore=\"^/(docs|test|bin)(?:/|$)\" --ignore=\"^/\\.git\" --ignore=\"^/\\.github\" --ignore=\"^/AGENTS\\.md$\" --ignore=\"^/package-lock\\.json$\" --ignore=\"^/(CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|README|SECURITY)\\.md$\" --ignore=\"^/desktop/(generate-icon\\.ps1|trim-locales\\.js|verify-package\\.js|write-.*\\.js)$\" --ignore=\".*\\.pid$\" --ignore=\".*\\.log$\" --ignore=\"^/tmp\"",
-    "postdist:linux-packager": "node desktop/trim-locales.js && node desktop/verify-package.js",
     "dist:mac-packager": "npm run dist:mac-dir",
     "verify-package": "node desktop/verify-package.js",
     "generate-icon": "powershell -ExecutionPolicy Bypass -File desktop/generate-icon.ps1",

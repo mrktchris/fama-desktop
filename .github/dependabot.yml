@@ -10,7 +10,6 @@ updates:
         patterns:
           - electron
           - electron-builder
-          - electron-packager
           - electron-updater
 
   - package-ecosystem: github-actions
